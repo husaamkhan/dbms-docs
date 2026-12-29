@@ -15,9 +15,11 @@ date: 2026-11-06
 - [Memory Management](#memory-management)
 
 ## Purpose
-The query representation provides a common structure for representing queries. It supports the project's eventual transition from Relational Algebra to SQL and allows for an easier execution engine implementation.
+The query representation provides a common structure for representing queries as compositions of relational operations. It separates the query language used by the frontend from the components that optimize and execute queries.
 
-Since the project initially began as an assignment focused on developing a Relational Algebra frontend, Relational Algebra will continue to be used while developing a prototype of the database system. As the project expands, both Relational Algebra and SQL will be able to use the same query executor by translating their respective parse trees into a shared query representation.
+The project initially began as an assignment focused on developing a Relational Algebra frontend, which is why Relational Algebra is the query language used by the current prototype. As the project expands, a SQL frontend will be added. Both frontends will be able to use the same query executor by translating their respective parse trees into the shared, Relational Algebra-centred query representation.
+
+Supporting multiple frontends is only part of the reason for basing the representation on Relational Algebra. The planned query optimizer will require SQL queries to be broken down into smaller Relational Algebra operations, which it will then optimize. Relational Algebra will therefore remain a core part of the system even after SQL is supported. Building a smaller system around Relational Algebra first makes later development easier, as SQL support can then be added by writing a translation from SQL to the existing representation.
 
 The query representation also explicitly defines the operations required to execute a query and how they are composed. This eliminates the need for the executor to interpret frontend-specific instructions or determine the sequence of operations required for execution, allowing it to focus solely on executing the provided operations.
 
@@ -184,4 +186,4 @@ QUERY_FILTER
 
 The query representation uses arena allocation to simplify memory management. Query representations are composed of recursively nested structures that may reference numerous other queries, expressions, and values. Releasing these structures individually would require recursively traversing the representation and freeing each allocation.
 
-An arena allows the memory associated with a representation to be released together. Its lifetime can be tied to query execution, with the arena being reset or destroyed once the representation is no longer needed.
+An arena allows the memory associated with a representation to be released together. Its lifetime can be tied to query execution, with the arena being destroyed once the representation is no longer needed.
